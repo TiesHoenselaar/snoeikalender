@@ -1,92 +1,118 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { useEffect, useState } from "react"
+import { getSheet } from "../lib/googleSheets"
+
 
 type Task = {
   id: string
+  plant_id: string
   task_type: string
-  description: string | null
-  start_week: number
-  end_week: number
-  plants: {
-    name: string
-  }[]
+  start_date: string
+  end_date: string
+  description: string
+  plant_name?: string
 }
 
 
-function getWeekNumber(date: Date) {
-  const d = new Date(
-    Date.UTC(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate()
-    )
-  )
+type Plant = {
+  id: string
+  name: string
+}
 
-  const dayNum = d.getUTCDay() || 7
+function formatDate(dateString: string) {
 
-  d.setUTCDate(
-    d.getUTCDate() + 4 - dayNum
-  )
+  return new Date(dateString)
+    .toLocaleDateString("nl-NL", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    })
 
-  const yearStart = new Date(
-    Date.UTC(
-      d.getUTCFullYear(),
-      0,
-      1
-    )
-  )
-
-  return Math.ceil(
-    (
-      (
-        d.getTime() - yearStart.getTime()
-      ) / 86400000 + 1
-    ) / 7
-  )
 }
 
 
-function Home() {
+export default function Home() {
+
 
   const [tasks, setTasks] = useState<Task[]>([])
-  const week = getWeekNumber(new Date())
+
 
 
   useEffect(() => {
 
-    async function loadTasks() {
 
-      const { data, error } = await supabase
-        .from('maintenance_tasks')
-        .select(`
-          id,
-          task_type,
-          description,
-          start_week,
-          end_week,
-          plants (
-            name
-          )
-        `)
+    async function loadData() {
 
 
-      if (error) {
-        console.error(error)
-        return
-      }
+      const tasksData =
+        await getSheet("maintenance_tasks")
 
 
-      const filtered = data.filter(task =>
-        week >= task.start_week &&
-        week <= task.end_week
-      )
+      const plantsData =
+        await getSheet("plants")
 
 
-      setTasks(filtered as Task[])
+
+      const mergedTasks =
+        tasksData.map((task: Task) => {
+
+
+          const plant =
+            plantsData.find(
+              (p: Plant) =>
+                String(p.id) === String(task.plant_id)
+            )
+
+
+          return {
+
+            ...task,
+
+            plant_name:
+              plant?.name ?? "Onbekende plant"
+
+          }
+
+
+        })
+
+
+
+      const today =
+        new Date()
+
+
+
+      const activeTasks =
+        mergedTasks.filter(
+          (task: Task) => {
+
+
+            const start =
+              new Date(task.start_date)
+
+
+            const end =
+              new Date(task.end_date)
+
+
+            return (
+              today >= start &&
+              today <= end
+            )
+
+          }
+        )
+
+
+
+      setTasks(activeTasks)
+
+
     }
 
 
-    loadTasks()
+    loadData()
+
 
   }, [])
 
@@ -96,57 +122,92 @@ function Home() {
 
     <div className="min-h-screen bg-green-50 p-10">
 
+
       <h1 className="text-4xl font-bold text-green-700">
         🌱 Snoeikalender
       </h1>
 
 
-      <h2 className="mt-5 text-xl">
-        Deze week: week {week}
+      <div className="flex gap-4 mt-6">
+
+
+        <a
+          href="#/add-plant"
+          className="bg-green-700 text-white px-5 py-2 rounded"
+        >
+          🌱 Plant toevoegen
+        </a>
+
+
+        <a
+          href="#/add-maintenance"
+          className="bg-green-700 text-white px-5 py-2 rounded"
+        >
+          ✂️ Onderhoud toevoegen
+        </a>
+
+
+      </div>
+
+
+
+      <h2 className="text-2xl font-bold mt-10">
+        Onderhoud vandaag
       </h2>
 
 
-      {tasks.length === 0 ? (
 
-        <p className="mt-6">
+      {tasks.length === 0 && (
+
+        <p className="mt-5">
           Geen onderhoud gepland 🎉
         </p>
 
-      ) : (
-
-        <div className="mt-6 space-y-4">
-
-          {tasks.map(task => (
-
-            <div
-              key={task.id}
-              className="bg-white rounded-lg shadow p-5"
-            >
-
-              <h3 className="text-xl font-bold">
-                {task.plants[0]?.name}
-              </h3>
-
-              <p>
-                ✂️ {task.task_type}
-              </p>
-
-              <p>
-                {task.description}
-              </p>
-
-            </div>
-
-          ))}
-
-        </div>
-
       )}
+
+
+
+      <div className="mt-5 space-y-4">
+
+
+        {tasks.map(task => (
+
+
+          <div
+            key={task.id}
+            className="bg-white p-5 rounded shadow"
+          >
+
+            <h3 className="text-xl font-bold">
+              {task.plant_name}
+            </h3>
+
+
+            <p>
+              ✂️ {task.task_type}
+            </p>
+
+
+            <p>
+              📅 {formatDate(task.start_date)}
+              {" "}
+              t/m
+              {" "}
+              {formatDate(task.end_date)}
+            </p>
+
+
+          </div>
+
+
+        ))}
+
+
+      </div>
+
 
     </div>
 
   )
+
 }
-
-
-export default Home

@@ -1,80 +1,99 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { getSheet } from '../lib/googleSheets'
+
+
+type Plant = {
+  id: string
+  name: string
+  latin_name: string | null
+  category: string | null
+  description: string | null
+}
+
+
+type Task = {
+  id: string
+  plant_id: string
+  task_type: string
+  start_week: string
+  end_week: string
+  description: string
+}
 
 
 function PlantDetail() {
 
   const { id } = useParams()
 
-  const [plant, setPlant] = useState<any>(null)
-  const [tasks, setTasks] = useState<any[]>([])
+  const [plant, setPlant] = useState<Plant | null>(null)
+  const [tasks, setTasks] = useState<Task[]>([])
 
 
   useEffect(() => {
 
-    async function loadPlant() {
+    async function loadData() {
+
+      const plants = await getSheet("plants")
+
+      const selectedPlant = plants.find(
+      (plant: Plant) => String(plant.id) === id
+    )
+
+      setPlant(selectedPlant)
 
 
-      const { data: plantData } =
-        await supabase
-          .from('plants')
-          .select('*')
-          .eq('id', id)
-          .single()
+      const allTasks = await getSheet("maintenance_tasks")
 
+      console.log("All maintenance tasks:", allTasks)
 
-      setPlant(plantData)
+      const plantTasks = allTasks.filter(
+        (task: Task) =>
+          String(task.plant_id) === id
+      )
 
+      console.log("Tasks for this plant:", plantTasks)
 
-
-      const { data: taskData } =
-        await supabase
-          .from('maintenance_tasks')
-          .select('*')
-          .eq('plant_id', id)
-
-
-      setTasks(taskData ?? [])
+      setTasks(plantTasks)
 
     }
 
 
-    loadPlant()
+    loadData()
 
   }, [id])
 
 
-
   if (!plant) {
-    return (
-      <p className="p-10">
-        Laden...
-      </p>
-    )
-  }
 
+    return (
+      <div className="p-10">
+        Laden...
+      </div>
+    )
+
+  }
 
 
   return (
 
     <div className="min-h-screen bg-green-50 p-10">
 
-
       <h1 className="text-4xl font-bold text-green-700">
         {plant.name}
       </h1>
 
 
-      <p className="italic mt-2">
-        {plant.latin_name}
-      </p>
+      {plant.latin_name && (
+        <p className="italic mt-2">
+          {plant.latin_name}
+        </p>
+      )}
 
 
       <p className="mt-5">
         {plant.description}
       </p>
-
 
 
       <h2 className="mt-10 text-2xl font-bold">
@@ -88,7 +107,7 @@ function PlantDetail() {
 
           <div
             key={task.id}
-            className="bg-white rounded shadow p-5"
+            className="rounded bg-white p-5 shadow"
           >
 
             <h3 className="font-bold">

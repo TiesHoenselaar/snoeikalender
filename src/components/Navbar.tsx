@@ -32,12 +32,9 @@ function Navbar() {
           Planten
         </NavLink>
 
-        <NavLink
-          to="/calendar"
-          className={linkClass}
-        >
-          Kalender
-        </NavLink>
+        <NavLink to="/maintenance">
+        Onderhoud
+      </NavLink>
 
       </div>
 

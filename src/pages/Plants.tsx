@@ -1,75 +1,143 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
-import PlantCard from '../components/PlantCard'
+import { useEffect, useState } from "react"
+import { getSheet, deleteRow } from "../lib/googleSheets"
 
 
 type Plant = {
   id: string
   name: string
-  latin_name: string | null
-  category: string | null
-  description: string | null
+  category: string
+  description: string
 }
 
 
-function Plants() {
+export default function Plants() {
 
   const [plants, setPlants] = useState<Plant[]>([])
 
 
-  useEffect(() => {
 
-    async function loadPlants() {
+  async function loadPlants(){
 
-      const { data, error } =
-        await supabase
-          .from('plants')
-          .select('*')
+    const data =
+      await getSheet("plants")
 
+    setPlants(data)
 
-      if (error) {
-        console.error(error)
-        return
-      }
+  }
 
 
-      setPlants(data)
 
-    }
+  useEffect(()=>{
+
+    loadPlants()
+
+  },[])
+
+
+
+  async function removePlant(id:string){
+
+    if(!confirm(
+      "Plant verwijderen?"
+    )) return
+
+
+    await deleteRow(
+      "plants",
+      id
+    )
 
 
     loadPlants()
 
-  }, [])
+  }
 
 
 
   return (
 
-    <div className="min-h-screen bg-green-50 p-10">
+    <div className="p-10 bg-green-50 min-h-screen">
+
 
       <h1 className="text-4xl font-bold text-green-700">
-        🌿 Planten
+        🌱 Planten
       </h1>
 
 
-      <div className="mt-8 grid gap-5 md:grid-cols-3">
+      <a
+        href="#/add-plant"
+        className="inline-block mt-5 bg-green-700 text-white px-5 py-2 rounded"
+      >
+        + Nieuwe plant
+      </a>
 
-        {plants.map(plant => (
 
-          <PlantCard
+
+      <div className="mt-8 grid gap-5">
+
+
+        {plants.map(plant=>(
+
+
+          <div
             key={plant.id}
-            plant={plant}
-          />
+            className="bg-white rounded shadow p-5"
+          >
+
+            <h2 className="text-2xl font-bold">
+              {plant.name}
+            </h2>
+
+
+            <p className="mt-2">
+              Categorie:
+              {" "}
+              {plant.category}
+            </p>
+
+
+            <p>
+              {plant.description}
+            </p>
+
+
+
+            <div className="flex gap-3 mt-5">
+
+
+              <a
+                href={`#/edit-plant/${plant.id}`}
+                className="bg-blue-600 text-white px-4 py-2 rounded"
+              >
+                ✏️ Bewerken
+              </a>
+
+
+
+              <button
+                onClick={()=>
+                  removePlant(plant.id)
+                }
+                className="bg-red-600 text-white px-4 py-2 rounded"
+              >
+                🗑️ Verwijderen
+              </button>
+
+
+            </div>
+
+
+          </div>
+
 
         ))}
 
+
       </div>
+
 
     </div>
 
   )
+
 }
-
-
-export default Plants
