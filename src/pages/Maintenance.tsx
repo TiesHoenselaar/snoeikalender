@@ -175,7 +175,7 @@ export default function Maintenance() {
 
 
                         <p>
-                            ✂️ {task.task_type}
+                            {task.task_type}
                         </p>
 
 
@@ -195,7 +195,7 @@ export default function Maintenance() {
 
                             <a
                                 href={`#/edit-maintenance/${task.id}`}
-                                className="bg-blue-600 text-white px-4 py-2 rounded"
+                                className="bg-blue-400 text-white px-4 py-2 rounded"
                             >
                                 ✏️ Bewerken
                             </a>
@@ -208,7 +208,7 @@ export default function Maintenance() {
                                     removeTask(task.id)
                                 }
 
-                                className="bg-red-600 text-white px-4 py-2 rounded"
+                                className="bg-red-400 text-white px-4 py-2 rounded"
 
                             >
                                 🗑️ Verwijderen

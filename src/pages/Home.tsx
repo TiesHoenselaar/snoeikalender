@@ -124,7 +124,7 @@ export default function Home() {
 
 
       <h1 className="text-4xl font-bold text-green-700">
-        🌱 Snoeikalender
+        🌱 Dashboard
       </h1>
 
 
@@ -195,6 +195,12 @@ export default function Home() {
               {" "}
               {formatDate(task.end_date)}
             </p>
+
+
+            <p>
+            {task.description}
+            </p>
+
 
 
           </div>

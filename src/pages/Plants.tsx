@@ -107,7 +107,7 @@ export default function Plants() {
 
               <a
                 href={`#/edit-plant/${plant.id}`}
-                className="bg-blue-600 text-white px-4 py-2 rounded"
+                className="bg-blue-400 text-white px-4 py-2 rounded"
               >
                 ✏️ Bewerken
               </a>
@@ -118,7 +118,7 @@ export default function Plants() {
                 onClick={()=>
                   removePlant(plant.id)
                 }
-                className="bg-red-600 text-white px-4 py-2 rounded"
+                className="bg-red-400 text-white px-4 py-2 rounded"
               >
                 🗑️ Verwijderen
               </button>

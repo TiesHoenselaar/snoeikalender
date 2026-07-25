@@ -26,13 +26,11 @@ function Navbar() {
         </NavLink>
 
         <NavLink
-          to="/plants"
-          className={linkClass}
-        >
+          to="/plants" className={linkClass} >
           Planten
         </NavLink>
 
-        <NavLink to="/maintenance">
+        <NavLink to="/maintenance" className={linkClass}>
         Onderhoud
       </NavLink>
 

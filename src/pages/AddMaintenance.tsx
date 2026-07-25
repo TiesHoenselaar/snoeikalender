@@ -9,11 +9,11 @@ type Plant = {
 
 
 const taskTypes = [
-  "Snoeien",
-  "Knippen",
-  "Bemesten",
-  "Verplanten",
-  "Water geven"
+  "✂️ Snoeien",
+  "✂️ Knippen",
+  "💩 Bemesten",
+  "🪴 Verplanten",
+  "💧 Water geven"
 ]
 
 
@@ -25,6 +25,7 @@ export default function AddMaintenance() {
   const [taskType, setTaskType] = useState("")
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
+  const [description, setDescription] = useState("")
 
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function AddMaintenance() {
         task_type: taskType,
         start_date: startDate,
         end_date: endDate,
-        description: ""
+        description: description
       }
     )
 
@@ -65,6 +66,7 @@ export default function AddMaintenance() {
     setTaskType("")
     setStartDate("")
     setEndDate("")
+    setDescription("")
 
   }
 
@@ -167,6 +169,20 @@ export default function AddMaintenance() {
         value={endDate}
         onChange={
           e => setEndDate(e.target.value)
+        }
+      />
+
+      <label className="block mt-5">
+        Beschrijving
+      </label>
+
+      <textarea
+        className="border p-2 mt-1 block w-full max-w-md"
+        rows={4}
+        placeholder="Bijvoorbeeld: verwijder dode takken en dun de plant uit"
+        value={description}
+        onChange={
+          e => setDescription(e.target.value)
         }
       />
 
