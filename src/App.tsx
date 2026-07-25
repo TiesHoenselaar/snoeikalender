@@ -1,17 +1,17 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { HashRouter, Routes, Route } from 'react-router-dom'
 
 import Home from './pages/Home'
 import Plants from './pages/Plants'
 import PlantDetail from './pages/PlantDetail'
-import Navbar from './components/Navbar'
 import Calendar from './pages/Calendar'
+import Navbar from './components/Navbar'
 
 
 function App() {
 
   return (
 
-    <BrowserRouter>
+    <HashRouter>
 
       <Navbar />
 
@@ -39,7 +39,7 @@ function App() {
 
       </Routes>
 
-    </BrowserRouter>
+    </HashRouter>
 
   )
 }
